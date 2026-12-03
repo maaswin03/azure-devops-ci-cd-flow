@@ -5,7 +5,7 @@ trigger:
     include: [main]
 
 pool:
-  name: Default
+  name: Self-hosted Agents
 
 stages:
 

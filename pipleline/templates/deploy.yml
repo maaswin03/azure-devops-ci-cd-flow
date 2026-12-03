@@ -15,7 +15,7 @@ stages:
     jobs:
       - deployment: Deploy
         pool:
-          name: Default
+          name: Self-hosted Agents
         environment: ${{ parameters.envName }}  
         variables:
           Process.clean: false               
