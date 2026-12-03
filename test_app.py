@@ -39,6 +39,17 @@ def test_multiply_invalid_input(client):
     response = client.get('/multiply/three/four')
     assert response.status_code == 404
 
+def test_add(client):
+    """Test the add route with valid input."""
+    response = client.get('/add/3/4')
+    assert response.status_code == 200
+    assert response.json == {"result": 7}
+
+def test_add_invalid_input(client):
+    """Test the add route with invalid input."""
+    response = client.get('/add/three/four')
+    assert response.status_code == 404
+
 def test_non_existent_route(client):
     """Test for a non-existent route."""
     response = client.get('/non-existent')
