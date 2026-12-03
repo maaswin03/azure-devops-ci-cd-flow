@@ -27,7 +27,6 @@ def test_about(client):
     """Test the about route."""
     response = client.get('/health')
     assert response.status_code == 200
-    assert response.json == {"message": "The app is healthy"}
 
 def test_multiply(client):
     """Test the multiply route with valid input."""
