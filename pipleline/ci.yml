@@ -1,0 +1,51 @@
+name: 1.0.$(Build.BuildId)
+
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  name: SelfHostedPool
+
+stages:
+
+  # 1. Build
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - script: |
+              python3 -m venv .venv
+              .venv/bin/pip install -q -r requirements.txt
+              .venv/bin/python -m py_compile app.py
+            displayName: Install dependencies and compile
+
+  # 2. Test
+  - stage: Test
+    dependsOn: Build
+    jobs:
+      - job: Test
+        steps:
+          - script: |
+              python3 -m venv .venv
+              .venv/bin/pip install -q -r requirements.txt pytest
+              .venv/bin/pytest -v
+            displayName: Run unit tests
+
+  # 3. Artifacts
+  - stage: Artifact
+    dependsOn: Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Publish
+        steps:
+          - script: |
+              mkdir -p $(Build.ArtifactStagingDirectory)/app
+              cp app.py requirements.txt $(Build.ArtifactStagingDirectory)/app/
+              echo '{"version":"$(Build.BuildNumber)","commit":"$(Build.SourceVersion)"}' \
+                > $(Build.ArtifactStagingDirectory)/app/version.json
+            displayName: Create package with version.json
+
+          - publish: $(Build.ArtifactStagingDirectory)/app
+            artifact: webapp
+            displayName: Publish artifact

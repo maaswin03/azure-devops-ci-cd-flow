@@ -1,0 +1,55 @@
+parameters:
+  - name: envName
+    type: string
+  - name: port
+    type: number
+  - name: dependsOn
+    type: object
+    default: []
+
+stages:
+  - stage: Deploy_${{ parameters.envName }}
+    displayName: Deploy to ${{ parameters.envName }}
+    dependsOn: ${{ parameters.dependsOn }}
+    jobs:
+      - deployment: Deploy
+        pool:
+          name: SelfHostedPool
+        environment: ${{ parameters.envName }}  
+        variables:
+          Process.clean: false               
+          APP_DIR: ~/apps/${{ parameters.envName }}
+          PKG: $(Pipeline.Workspace)/ci/webapp
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+
+                - download: ci
+                  artifact: webapp
+                  displayName: Download artifact
+
+                - script: |
+                    pkill -f "apps/${{ parameters.envName }}/app.py" || true
+                    rm -rf $(APP_DIR) && mkdir -p ~/apps
+                    cp -r $(PKG) $(APP_DIR)
+                    cd $(APP_DIR)
+                    python3 -m venv .venv
+                    .venv/bin/pip install -q -r requirements.txt
+                    PORT=${{ parameters.port }} nohup .venv/bin/python $(APP_DIR)/app.py > app.log 2>&1 &
+                  displayName: Deploy and start app
+
+                - script: |
+                    expected=$(python3 -c "import json; print(json.load(open('$(PKG)/version.json'))['version'])")
+                    for i in $(seq 1 10); do
+                      if curl -fs localhost:${{ parameters.port }}/health | grep -q "\"$expected\""; then
+                        echo "App is healthy, version $expected"
+                        exit 0
+                      fi
+                      echo "Attempt $i: not ready yet"
+                      sleep 3
+                    done
+                    echo "Health check failed"
+                    cat $(APP_DIR)/app.log
+                    exit 1
+                  displayName: Check app is working

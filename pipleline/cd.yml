@@ -1,0 +1,25 @@
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: ci
+      source: webapp-ci
+      trigger:
+        branches:
+          include: [main]
+
+stages:
+
+  # 1. Deploy to Dev
+  - template: templates/deploy.yml
+    parameters:
+      envName: dev
+      port: 8081
+
+  # 2. Deploy to Stage
+  - template: templates/deploy.yml
+    parameters:
+      envName: stage
+      port: 8082
+      dependsOn: Deploy_dev
