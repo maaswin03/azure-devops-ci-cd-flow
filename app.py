@@ -18,7 +18,7 @@ def home():
 
 @app.route('/health')
 def health():
-    return jsonify(message="The app is healthy")
+    return jsonify(status="ok", message="The app is healthy", version=VERSION)
 
 @app.route('/multiply/<int:x>/<int:y>')
 def multiply(x, y):
