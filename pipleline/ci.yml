@@ -5,7 +5,7 @@ trigger:
     include: [main]
 
 pool:
-  name: SelfHostedPool
+  name: Default
 
 stages:
 
