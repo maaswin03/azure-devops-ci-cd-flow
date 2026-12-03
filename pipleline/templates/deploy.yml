@@ -14,7 +14,7 @@ stages:
     jobs:
       - deployment: Deploy
         pool:
-          name: SelfHostedPool
+          name: Default
         environment: ${{ parameters.envName }}  
         variables:
           Process.clean: false               
