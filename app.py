@@ -1,6 +1,13 @@
-from flask import Flask, jsonify
+import json
+import os
+from flask import Flask
 
 app = Flask(__name__)
+
+VERSION = "dev"
+if os.path.exists("version.json"):
+    with open("version.json") as f:
+        VERSION = json.load(f)["version"]
 
 @app.route('/')
 def home():
@@ -16,4 +23,5 @@ def multiply(x, y):
     return jsonify(result=result)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 8081))
+    app.run(host="0.0.0.0", port=port)
