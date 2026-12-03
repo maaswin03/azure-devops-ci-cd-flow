@@ -4,9 +4,12 @@ from flask import Flask , jsonify
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VERSION_FILE = os.path.join(BASE_DIR, "version.json")
+
 VERSION = "dev"
-if os.path.exists("version.json"):
-    with open("version.json") as f:
+if os.path.exists(VERSION_FILE):
+    with open(VERSION_FILE) as f:
         VERSION = json.load(f)["version"]
 
 @app.route('/')
