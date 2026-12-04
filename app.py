@@ -35,6 +35,11 @@ def add(x, y):
     result = x + y
     return jsonify(result=result)
 
+@app.route('/sub/<int:x>/<int:y>')
+def sub(x, y):
+    result = x - y
+    return jsonify(result=result)
+
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 8081))
     app.run(host="0.0.0.0", port=port)
