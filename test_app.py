@@ -50,6 +50,17 @@ def test_add_invalid_input(client):
     response = client.get('/add/three/four')
     assert response.status_code == 404
 
+def test_divide(client):
+    """Test the divide route with valid input."""
+    response = client.get('/divide/8/4')
+    assert response.status_code == 200
+    assert response.json == {"result": 2}
+
+def test_divide_invalid_input(client):
+    """Test the divide route with invalid input."""
+    response = client.get('/divide/three/four')
+    assert response.status_code == 404
+
 def test_non_existent_route(client):
     """Test for a non-existent route."""
     response = client.get('/non-existent')

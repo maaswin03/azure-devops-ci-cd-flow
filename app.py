@@ -20,6 +20,11 @@ def home():
 def health():
     return jsonify(status="ok", message="The app is healthy", version=VERSION)
 
+@app.route('/divide/<int:x>/<int:y>')
+def divide(x, y):
+    result = x / y
+    return jsonify(result=result)
+
 @app.route('/multiply/<int:x>/<int:y>')
 def multiply(x, y):
     result = x * y
